@@ -1,0 +1,75 @@
+// Cloudflare Workers Configuration for Moltbot (OpenClaw)
+// 複製此文件為 wrangler.jsonc 並填入您的設定
+
+{
+  // 基本設定
+  "name": "moltbot-personal",
+  "type": "javascript",
+  "main": "src/index.ts",
+  "compatibility_date": "2024-12-01",
+  "compatibility_flags": [
+    "streams_enable_constructors"
+  ],
+
+  // 環境變數
+  "vars": {
+    "DEV_MODE": "false",
+    "DEBUG_ROUTES": "false"
+  },
+
+  // 環境配置
+  "env": {
+    "production": {
+      "name": "moltbot-personal-prod",
+      "routes": [
+        {
+          "pattern": "moltbot-personal.workers.dev",
+          "zone_name": "workers.dev"
+        }
+      ],
+      "vars": {
+        "DEV_MODE": "false",
+        "DEBUG_ROUTES": "false"
+      }
+    },
+    "staging": {
+      "name": "moltbot-personal-staging",
+      "routes": [
+        {
+          "pattern": "moltbot-personal-staging.workers.dev",
+          "zone_name": "workers.dev"
+        }
+      ],
+      "vars": {
+        "DEV_MODE": "false",
+        "DEBUG_ROUTES": "true"
+      }
+    }
+  },
+
+  // 構建設定
+  "build": {
+    "command": "npm run build",
+    "cwd": "./",
+    "watch_paths": ["src/**/*.ts"]
+  },
+
+  // 開發設定
+  "dev": {
+    "ip": "0.0.0.0",
+    "port": 8787,
+    "local_protocol": "http"
+  },
+
+  // 限制設定
+  "limits": {
+    "cpu_milliseconds": 50000
+  },
+
+  // 觸發器設定（用於定期備份到 R2）
+  "triggers": {
+    "crons": [
+      "0 */5 * * *"
+    ]
+  }
+}
